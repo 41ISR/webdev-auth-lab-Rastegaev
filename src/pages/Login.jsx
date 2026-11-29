@@ -1,13 +1,35 @@
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import Button from "../components/Button"
 import Input from "../components/Input"
+import { useUserStore } from "../store/useUserStore"
+import { useState } from "react"
+import { api } from "../../api"
 
 const Login = () => {
+    const [error, setError] = useState("")
+    const setSession = useUserStore(state => state.setSession)
+    const navigate = useNavigate()
+    const handleSubmit = async (e) => {
+        e.preventDefault()
+        setError("")
+        const user = {
+            username: e.target.username.value,
+            password: e.target.password.value
+        }
+        try {
+            const res = await api.loginUser(user)
+            setSession(res.data)
+            navigate("/")
+        } catch (error) {
+            console.error(error)
+            setError(error.response.data.error)
+        }
+    }
 
     return (
         <div className="container">
             <div className="auth-container">
-                <div className="auth-error">Ошибка</div>
+                {error.length > 0 && <div className="auth-error">{error}</div>}
                 <div className="auth-header">
                     <div className="auth-icon">🔐</div>
                     <h1 className="auth-title">Вход</h1>
@@ -18,7 +40,7 @@ const Login = () => {
                     Неверное имя пользователя или пароль
                 </div>
 
-                <form id="login-form">
+                <form onSubmit={handleSubmit}id="login-form">
                     <div className="form-group">
                         <label className="form-label">Имя пользователя</label>
                         <Input

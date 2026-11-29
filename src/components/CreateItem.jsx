@@ -1,15 +1,37 @@
 import { Link } from 'react-router-dom'
 import Input from './Input'
+import { api } from '../../api'
+import { useState } from 'react'
 
 const CreateItem = () => {
+    const [resp, setResp] = useState(false)
+    const handleSubmit = async(e)=>{
+        e.preventDefault()
+        const item = {
+            title: e.target.title.value,
+            description: e.target.description.value,
+            price: Number(e.target.price.value),
+            imageUrl: e.target.imageUrl.value
+        }
+        try {
+            setResp(false)
+            const res = await api.postProduct(item)
+            console.log(res)
+            if(res.status === 201){
+                setResp(true)
+            }
+        } catch (error) {
+            console.log(error)
+        }
+    }
     return (
         <div className="container">
             <div className="page-header">
                 <h1>Создать новый товар</h1>
             </div>
-
+            {resp ? <p>товар создан</p>:""}
             <div className="form-container">
-                <form id="create-item-form">
+                <form id="create-item-form" onSubmit={handleSubmit}>
                     <div className="form-group">
                         <label className="form-label">
                             Название товара <span className="required">*</span>
