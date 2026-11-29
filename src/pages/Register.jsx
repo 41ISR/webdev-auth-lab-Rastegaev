@@ -1,8 +1,36 @@
+import { useState } from 'react'
+import { useUserStore } from '../store/useUserStore'
 import Button from '../components/Button'
 import Input from '../components/Input'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { api } from '../../api'
 
 const Register = () => {
+    const [error, setError] = useState("")
+    const setSession = useUserStore(state=>state.setSession)
+    const navigate = useNavigate()
+    const handleSubmit = async (e) => {
+        e.preventDefault()
+        setError("")
+        if (e.target.password.value !== e.target.password2.value) {
+            setError("Пароли не совпадают")
+            return
+        }
+        const user = {
+            username: e.target.username.value,
+            email: e.target.email.value,
+            password: e.target.password.value,
+        }
+
+        try {
+            const res = await api.registerUser(user)
+            setSession(res.data)
+            navigate("/")
+        } catch (error) {
+            console.error(error)
+            setError(error.response.data.error)
+        }
+    }
     return (
         <div className="container">
             <div className="auth-container">
@@ -15,8 +43,8 @@ const Register = () => {
                 <div className="alert alert-error" id="error-alert">
                     Такое имя пользователя уже занято
                 </div>
-                <div className="auth-error">Ошибка</div>
-                <form id="register-form">
+                {error.length > 0 && <div className="auth-error">{error}</div>}
+                <form onSubmit={handleSubmit}id="register-form">
                     <div className="form-group">
                         <label className="form-label">Имя пользователя</label>
                         <Input
